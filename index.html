@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>一掰就好</title><meta name="game-version" content="2.0">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>一掰就好</title><meta name="game-version" content="3.0">
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#153e35;color:#ffedcb;font-family:system-ui,sans-serif}#game{position:relative;width:100%;height:100%;min-height:300px;overflow:hidden;touch-action:none;background:radial-gradient(ellipse at 50% 40%,#3a6b59,#1b483e 70%,#10332c)}#game:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 48% 30%,#d1f1cb0b,transparent 58%),radial-gradient(ellipse at 50% 65%,transparent 20%,#071c1c43 100%)}header{position:absolute;z-index:2;top:6%;left:7%;right:7%;display:flex;align-items:center;justify-content:space-between;font-size:18px;font-weight:600;letter-spacing:2px}button{border:1px solid #ffffff26;border-radius:50%;background:#092f2760;color:inherit;padding:0;width:44px;height:44px;display:grid;place-items:center;cursor:pointer}#stage{position:absolute;left:0;top:12%;width:100%;height:76%;pointer-events:none;overflow:visible;filter:drop-shadow(2px 4px 2px #00130e80)}footer{position:absolute;width:100%;bottom:6%;text-align:center;pointer-events:none;padding:0 16px}#result{font-size:23px;font-weight:600;margin-bottom:5px}#hint{font-size:15px;letter-spacing:.6px;color:#f7e6c9}#arrows{position:absolute;top:65%;left:50%;transform:translateX(-50%);display:flex;gap:min(31vw,180px);pointer-events:none;color:#f6e3bb;font-size:35px;transition:opacity .15s}#retry{width:auto;padding:0 24px;border-radius:25px;font-size:16px;margin:12px auto 0;height:44px;pointer-events:auto;background:#f3d7a0;color:#163e32;border:0}#retry[hidden]{display:none}@media(max-height:440px){header{top:3%;font-size:16px}#stage{height:70%;top:13%}footer{bottom:3%}#result{font-size:18px}#hint{font-size:13px}#retry{height:34px;margin-top:6px;font-size:14px}}
 html,body,#game{touch-action:none;overscroll-behavior:none}
@@ -38,19 +38,19 @@ footer{bottom:max(4%,env(safe-area-inset-bottom))}
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const N=128,notch=100,width=i=>36-17*i/N;
 // A bounded, continuously increasing challenge index, independent of material color.
-const difficulty=level=>1-Math.exp(-(Math.max(1,level)-1)/9);
+const difficulty=level=>1-Math.exp(-(Math.max(1,level)-1)/4.5);
 function grainAt(s,p){
  // Broad, alternating fibre bands with a much finer irregularity. The change
  // in resistance follows the crack tip rather than elapsed time; pausing is valid.
  const t=p*Math.PI*2;
- return s.amplitude*(.79*Math.sin(t*(1+s.difficulty*.26)+s.phase)+.16*Math.sin(t*2.1+s.phase*.61)+.05*Math.sin(t*4.7+s.phase*1.3));
+ return s.amplitude*(.74*Math.sin(t*(1.35+s.difficulty*.55)+s.phase)+.21*Math.sin(t*2.7+s.phase*.61)+.05*Math.sin(t*4.7+s.phase*1.3));
 }
 function toughnessAt(s,p){
  return 1+.17*Math.sin(p*15.7+s.phase*1.7)+.08*Math.sin(p*41.2+s.phase*.31);
 }
 function model(level,seed=Math.random()*Math.PI*2){
- const d=difficulty(level),tolerance=.084-.046*d;
- const s={level,l:0,rgt:0,active:false,done:null,failedSide:0,progress:0,front:notch,edge:0,seam:Array(N+1).fill(0),phase:seed,flex:.038*Math.sin(seed),gain:1.55/tolerance,difficulty:d,tolerance,amplitude:.205+.105*d,grainBias:0,balance:0,residual:0,toughness:1,localResistance:1,fractureAt:null};
+ const d=difficulty(level),tolerance=.047-.017*d;
+ const s={level,l:0,rgt:0,active:false,done:null,failedSide:0,progress:0,front:notch,edge:0,seam:Array(N+1).fill(0),phase:seed,flex:.038*Math.sin(seed),gain:1.55/tolerance,difficulty:d,tolerance,amplitude:.32+.10*d,grainBias:0,balance:0,residual:0,toughness:1,localResistance:1,fractureAt:null};
  s.grainBias=grainAt(s,0);s.toughness=s.localResistance=toughnessAt(s,0);return s;
 }
 function advance(s,L,R,dt){
@@ -86,6 +86,7 @@ function advance(s,L,R,dt){
  }
  s.grainBias=grainAt(s,s.progress);s.residual=s.balance-s.grainBias;return null;
 }
+
 const $=id=>document.getElementById(id),g=$('game'),svg=$('stage'),ns='http://www.w3.org/2000/svg',hands=new Map();
 let level=1,s=model(level),phase='ready',mouse=false,sound=true,ac,last=0,endTime=0,started=false,keys=new Set(),keyL=0,keyR=0;
 let fibers=[],grains=[],flakes=[];
