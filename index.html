@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>一掰就好</title>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>一掰就好</title><meta name="game-version" content="2.0">
 <style>
-*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#153e35;color:#ffedcb;font-family:system-ui,sans-serif}#game{position:relative;width:100%;height:100%;min-height:300px;overflow:hidden;touch-action:none;background:radial-gradient(ellipse at 50% 40%,#3a6b59,#1b483e 70%,#10332c)}#game:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.3;background:repeating-linear-gradient(87deg,#ffffff0a 0px,transparent 1px,transparent 5px),repeating-linear-gradient(6deg,#00000015 0px,transparent 1px,transparent 3px)}header{position:absolute;z-index:2;top:6%;left:7%;right:7%;display:flex;align-items:center;justify-content:space-between;font-size:18px;font-weight:600;letter-spacing:2px}button{border:1px solid #ffffff26;border-radius:50%;background:#092f2760;color:inherit;padding:0;width:44px;height:44px;display:grid;place-items:center;cursor:pointer}#stage{position:absolute;left:0;top:12%;width:100%;height:76%;pointer-events:none;overflow:visible;filter:drop-shadow(4px 7px 4px #001b14a0)}footer{position:absolute;width:100%;bottom:6%;text-align:center;pointer-events:none;padding:0 16px}#result{font-size:23px;font-weight:600;margin-bottom:5px}#hint{font-size:15px;letter-spacing:.6px;color:#f7e6c9}#arrows{position:absolute;top:65%;left:50%;transform:translateX(-50%);display:flex;gap:min(31vw,180px);pointer-events:none;color:#f6e3bb;font-size:35px;transition:opacity .15s}#retry{width:auto;padding:0 24px;border-radius:25px;font-size:16px;margin:12px auto 0;height:44px;pointer-events:auto;background:#f3d7a0;color:#163e32;border:0}#retry[hidden]{display:none}@media(max-height:440px){header{top:3%;font-size:16px}#stage{height:70%;top:13%}footer{bottom:3%}#result{font-size:18px}#hint{font-size:13px}#retry{height:34px;margin-top:6px;font-size:14px}}
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#153e35;color:#ffedcb;font-family:system-ui,sans-serif}#game{position:relative;width:100%;height:100%;min-height:300px;overflow:hidden;touch-action:none;background:radial-gradient(ellipse at 50% 40%,#3a6b59,#1b483e 70%,#10332c)}#game:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 48% 30%,#d1f1cb0b,transparent 58%),radial-gradient(ellipse at 50% 65%,transparent 20%,#071c1c43 100%)}header{position:absolute;z-index:2;top:6%;left:7%;right:7%;display:flex;align-items:center;justify-content:space-between;font-size:18px;font-weight:600;letter-spacing:2px}button{border:1px solid #ffffff26;border-radius:50%;background:#092f2760;color:inherit;padding:0;width:44px;height:44px;display:grid;place-items:center;cursor:pointer}#stage{position:absolute;left:0;top:12%;width:100%;height:76%;pointer-events:none;overflow:visible;filter:drop-shadow(2px 4px 2px #00130e80)}footer{position:absolute;width:100%;bottom:6%;text-align:center;pointer-events:none;padding:0 16px}#result{font-size:23px;font-weight:600;margin-bottom:5px}#hint{font-size:15px;letter-spacing:.6px;color:#f7e6c9}#arrows{position:absolute;top:65%;left:50%;transform:translateX(-50%);display:flex;gap:min(31vw,180px);pointer-events:none;color:#f6e3bb;font-size:35px;transition:opacity .15s}#retry{width:auto;padding:0 24px;border-radius:25px;font-size:16px;margin:12px auto 0;height:44px;pointer-events:auto;background:#f3d7a0;color:#163e32;border:0}#retry[hidden]{display:none}@media(max-height:440px){header{top:3%;font-size:16px}#stage{height:70%;top:13%}footer{bottom:3%}#result{font-size:18px}#hint{font-size:13px}#retry{height:34px;margin-top:6px;font-size:14px}}
 html,body,#game{touch-action:none;overscroll-behavior:none}
 #game{min-height:0}
 #game .finger{pointer-events:none;position:absolute;width:55px;height:55px;border-radius:50%;border:2px solid #ffedbe;box-shadow:0 0 0 7px #ffedbe25;transform:translate(-50%,-50%);background:#ffedbe16}
@@ -16,11 +16,19 @@ footer{bottom:max(4%,env(safe-area-inset-bottom))}
 </style></head>
 <body><main id="game" aria-label="双指分别拉动左右筷子，保持两侧张力平衡">
 <header><span id="level">第 1 关</span><button id="sound" aria-label="关闭音效"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9H7L12 5V19L7 15H3Z"/><path id="wave" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg></button></header>
-<svg id="stage" viewBox="0 0 360 500" preserveAspectRatio="xMidYMid meet">
-<defs><linearGradient id="wood"><stop stop-color="#af7844"/><stop offset=".1" stop-color="#f2c990"/><stop offset=".24" stop-color="#ffe2ae"/><stop offset=".68" stop-color="#eac086"/><stop offset=".94" stop-color="#bb824c"/><stop offset="1" stop-color="#9b6339"/></linearGradient><linearGradient id="wood2"><stop stop-color="#9b6339"/><stop offset=".1" stop-color="#e4b478"/><stop offset=".4" stop-color="#ffe1ac"/><stop offset=".85" stop-color="#f2c990"/><stop offset="1" stop-color="#af7844"/></linearGradient><clipPath id="lc"><path id="lclip" d="M154 30L180 30 178 458 167 458Z"/></clipPath><clipPath id="rc"><path id="rclip" d="M180 30L206 30 193 458 182 458Z"/></clipPath></defs>
-<path id="left" fill="url(#wood)" stroke="#af7c4d" stroke-width=".6" d="M154 30L180 30 178 458 167 458Z"/>
-<path id="right" fill="url(#wood2)" stroke="#af7c4d" stroke-width=".6" d="M180 30L206 30 193 458 182 458Z"/>
-<g id="grain"></g><path id="stressMark" fill="none" stroke="#80522e" stroke-width="2.2" opacity="0"/><g id="fiber"></g><g id="dust"></g>
+<svg id="stage" viewBox="30 0 300 500" preserveAspectRatio="xMidYMid meet">
+<defs>
+<linearGradient id="wood"><stop stop-color="#d3a46a"/><stop offset=".07" stop-color="#e3bd86"/><stop offset=".19" stop-color="#f8dfad"/><stop offset=".6" stop-color="#efd4a0"/><stop offset=".92" stop-color="#cfa66b"/><stop offset="1" stop-color="#b68b52"/></linearGradient>
+<linearGradient id="wood2"><stop stop-color="#b88c52"/><stop offset=".08" stop-color="#d5ae77"/><stop offset=".24" stop-color="#f4d9a3"/><stop offset=".71" stop-color="#e4bd85"/><stop offset=".94" stop-color="#b58a51"/><stop offset="1" stop-color="#9f7343"/></linearGradient>
+<clipPath id="lc"><path id="lclip" d="M165 30L180 30 180 458 172 458Z"/></clipPath><clipPath id="rc"><path id="rclip" d="M180 30L195 30 188 458 180 458Z"/></clipPath>
+</defs>
+<path id="left" fill="url(#wood)" stroke="#a57b4e" stroke-width=".32" d="M165 30L180 30 180 458 172 458Z"/>
+<path id="right" fill="url(#wood2)" stroke="#a57b4e" stroke-width=".32" d="M180 30L195 30 188 458 180 458Z"/>
+<g id="grain"></g>
+<path id="bev0" fill="#ffedce" opacity=".63"/><path id="bev1" fill="#835b35" opacity=".39"/>
+<path id="face0" fill="#cca16b" opacity=".87"/><path id="face1" fill="#f8deb1" opacity=".88"/>
+<path id="end0" fill="#f1c993" stroke="#966b40" stroke-width=".34"/><path id="end1" fill="#deb17b" stroke="#966b40" stroke-width=".34"/>
+<path id="stressMark" fill="none" stroke="#6e4628" stroke-width=".85" stroke-linecap="round" opacity="0"/><g id="fiber"></g><g id="dust"></g>
 </svg>
 <div id="arrows"><span>‹</span><span>›</span></div>
 <footer><div id="result"></div><span id="hint">双指向外拉，保持两边平衡</span><button id="retry" hidden>再试一次</button></footer>
@@ -29,69 +37,141 @@ footer{bottom:max(4%,env(safe-area-inset-bottom))}
 <script>
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const N=128,notch=100,width=i=>36-17*i/N;
-function model(level){return {level,l:0,rgt:0,active:false,done:null,failedSide:0,progress:0,front:notch,edge:0,seam:Array(N+1).fill(0),phase:Math.random()*6.28,flex:[0,.05,-.10,.13,-.16][Math.min(level-1,4)],gain:1+Math.min(level-1,10)*.145}}
+// A bounded, continuously increasing challenge index, independent of material color.
+const difficulty=level=>1-Math.exp(-(Math.max(1,level)-1)/9);
+function grainAt(s,p){
+ // Broad, alternating fibre bands with a much finer irregularity. The change
+ // in resistance follows the crack tip rather than elapsed time; pausing is valid.
+ const t=p*Math.PI*2;
+ return s.amplitude*(.79*Math.sin(t*(1+s.difficulty*.26)+s.phase)+.16*Math.sin(t*2.1+s.phase*.61)+.05*Math.sin(t*4.7+s.phase*1.3));
+}
+function toughnessAt(s,p){
+ return 1+.17*Math.sin(p*15.7+s.phase*1.7)+.08*Math.sin(p*41.2+s.phase*.31);
+}
+function model(level,seed=Math.random()*Math.PI*2){
+ const d=difficulty(level),tolerance=.084-.046*d;
+ const s={level,l:0,rgt:0,active:false,done:null,failedSide:0,progress:0,front:notch,edge:0,seam:Array(N+1).fill(0),phase:seed,flex:.038*Math.sin(seed),gain:1.55/tolerance,difficulty:d,tolerance,amplitude:.205+.105*d,grainBias:0,balance:0,residual:0,toughness:1,localResistance:1,fractureAt:null};
+ s.grainBias=grainAt(s,0);s.toughness=s.localResistance=toughnessAt(s,0);return s;
+}
 function advance(s,L,R,dt){
  if(s.done)return s.done;
- let a=1-Math.exp(-dt*19);s.l+=(L-s.l)*a;s.rgt+=(R-s.rgt)*a;
+ dt=clamp(dt,0,.05);L=clamp(L,0,1.48);R=clamp(R,0,1.48);
+ let a=1-Math.exp(-dt*15);s.l+=(L-s.l)*a;s.rgt+=(R-s.rgt)*a;
  let left=s.l*(1+s.flex),right=s.rgt*(1-s.flex),load=(left+right)/2;
- if(load<.085)return null;
+ s.balance=load>.00001?(right-left)/(2*load):0;
+ s.grainBias=grainAt(s,s.progress);s.residual=s.balance-s.grainBias;
+ s.toughness=s.localResistance=toughnessAt(s,s.progress);
+ if(load<.09)return null;
  s.active=true;
- let balance=(right-left)/(2*load),speed=Math.min(1.25,(load-.085)*1.1);
- let travel=dt*speed;
- while(travel>0){
- let step=Math.min(.004,travel);travel-=step;
- let bend=.10*Math.sin(s.progress*12+s.phase)+.035*Math.cos(s.progress*31+s.phase);
- s.edge+=step*(5.6*s.gain*balance+.7*s.edge+bend*s.gain);
- s.progress=Math.min(1,s.progress+step);
- let i=notch-Math.floor(s.progress*notch);
- while(s.front>i){s.front--;s.seam[s.front]=clamp(s.edge,-1,1)*width(s.front)}
- if(Math.abs(s.edge)>=1){s.failedSide=Math.sign(s.edge);s.seam[s.front]=s.failedSide*width(s.front);return s.done='broken'}
- if(s.progress>=1)return s.done='clear'
+ // Faster pulls advance faster but are limited by fracture energy. Controlled,
+ // small adjustments still propagate the split and offer more reaction time.
+ let speed=Math.min(.54,(load-.09)*.69)/s.toughness;
+ let travel=Math.min(1-s.progress,dt*speed);
+ while(travel>1e-8){
+  const step=Math.min(.0025,travel);travel-=step;
+  const localBias=grainAt(s,s.progress);
+  const residual=s.balance-localBias;
+  // Tension imbalance rotates the crack; an existing offset amplifies stress
+  // because less supporting material remains on that side.
+  s.edge+=step*(s.gain*residual+.9*s.edge);
+  s.progress=Math.min(1,s.progress+step);
+  const i=Math.max(0,notch-Math.floor(s.progress*notch));
+  while(s.front>i){s.front--;s.seam[s.front]=clamp(s.edge,-1,1)*width(s.front)}
+  // Always show the live crack tip between lattice steps without rewriting the
+  // committed split behind it. When it reaches the outside edge, one shaft
+  // becomes a jagged short fragment at precisely that travelled depth.
+  s.seam[s.front]=clamp(s.edge,-1,1)*width(s.front);
+  if(Math.abs(s.edge)>=1){s.failedSide=Math.sign(s.edge);s.seam[s.front]=s.failedSide*width(s.front);s.fractureAt=s.front;return s.done='broken'}
+  if(s.progress>=1-1e-8){s.progress=1;s.front=0;s.seam[0]=clamp(s.edge,-1,1)*width(0);return s.done='clear'}
  }
- return null
+ s.grainBias=grainAt(s,s.progress);s.residual=s.balance-s.grainBias;return null;
 }
 const $=id=>document.getElementById(id),g=$('game'),svg=$('stage'),ns='http://www.w3.org/2000/svg',hands=new Map();
 let level=1,s=model(level),phase='ready',mouse=false,sound=true,ac,last=0,endTime=0,started=false,keys=new Set(),keyL=0,keyR=0;
 let fibers=[],grains=[],flakes=[];
 function elem(name,p,attrs){let n=document.createElementNS(ns,name);Object.keys(attrs).forEach(k=>n.setAttribute(k,attrs[k]));p.appendChild(n);return n}
-for(let k=0;k<2;k++)for(let i=0;i<9;i++)grains.push({k,i,p:elem('path',$('grain'),{fill:'none',stroke:i%3?'#9b6339':'#fff2ca','stroke-width':i%3?.55:.75,opacity:i%3?.28:.55,'clip-path':k===0?'url(#lc)':'url(#rc)'})});
-for(let i=0;i<11;i++)fibers.push(elem('path',$('fiber'),{fill:'none',stroke:'#e1ac75','stroke-width':.7,opacity:0}));
-for(let i=0;i<19;i++)flakes.push({n:elem('rect',$('dust'),{width:1.3,height:3+i%5,fill:i%2?'#edc58b':'#fff1cb',opacity:0}),vx:(Math.random()-.5)*190,vy:(Math.random()-.65)*105,y:65+Math.random()*90});
+const GRAINS=18;
+function woodNoise(i,j=0){let v=Math.sin(i*27.17+j*10.71+s.phase*4.13)*24712.412;return v-Math.floor(v)}
+for(let k=0;k<2;k++)for(let i=0;i<GRAINS;i++)grains.push({k,i,p:elem('path',$('grain'),{fill:'none',stroke:i%4===0?'#fff4db':i%3===0?'#946637':'#ab824d','stroke-width':i%4===0?.42:.22,opacity:i%4===0?.5:i%3===0?.31:.17,'clip-path':k===0?'url(#lc)':'url(#rc)'})});
+for(let i=0;i<18;i++)fibers.push(elem('path',$('fiber'),{fill:'none',stroke:i%3?'#e6be85':'#fff0cc','stroke-width':i%3?.42:.65,'stroke-linecap':'round',opacity:0}));
+for(let i=0;i<24;i++){let len=2+Math.random()*8;flakes.push({n:elem('path',$('dust'),{d:'M0 0L'+(.6+Math.random()*.9)+' '+len+'L-0.4 '+(len*.68)+'Z',fill:i%3?'#c89457':'#f9deb1',opacity:0}),vx:(Math.random()-.5)*110,vy:-16-Math.random()*65,rot:(Math.random()-.5)*420})}
 function initAudio(){if(!sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
 function crack(vol,hz,len,delay=0){if(!sound||!ac)return;try{let b=ac.createBuffer(1,Math.floor(ac.sampleRate*len),ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**2.7;let src=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain();f.type='bandpass';f.frequency.value=hz;v.gain.value=vol;src.buffer=b;src.connect(f);f.connect(v);v.connect(ac.destination);src.start(ac.currentTime+delay)}catch(e){}}
 $('sound').onclick=()=>{sound=!sound;$('wave').setAttribute('d',sound?'M16 8Q20 12 16 16M19 5Q26 12 19 19':'M16 9L22 15M16 15L22 9');$('sound').setAttribute('aria-label',sound?'关闭音效':'开启音效');initAudio();crack(.1,900,.06)};
-function section(k,i,q){
- let side=k?1:-1,w=width(i),short=s.failedSide===side;
- let u=i/N,after=i>=s.front,portion=after?(i-s.front)/(N-s.front):0;
- let force=Math.min(1.18,k?s.rgt:s.l),open=(1-q)*portion*(.4+.6*portion)*(force*60+18*s.progress+2);
- let drift=q*(35+29*u),drop=short?q*11:0;
- let x=180+side*(open+drift),y=30+428*u+drop-4*force*portion*portion*(1-q);
- let edge=after?s.seam[i]:s.failedSide*w;
- return [x+side*w,x+edge,y]
+// Geometry uses physically slender bamboo, with irregular longitudinal fibers.
+// Physics remains in normalized seam coordinates; the visible seam is scaled to each slice.
+function woodWidth(i){
+ let u=clamp(i/N),w=14.8-6.7*(.72*u+.28*u*u);
+ return w*(1-.09*Math.pow(1-u,25)-.11*Math.pow(u,30))+.13*Math.sin(i*.12+s.phase)
 }
+function section(k,i,q){
+ i=clamp(i,0,N);q=clamp(q);
+ let side=k?1:-1,w=woodWidth(i),short=s.failedSide===side,u=i/N,after=i>=s.front;
+ let part=after?clamp((i-s.front)/Math.max(1,N-s.front)):0;
+ let force=clamp(k?s.rgt:s.l,0,1.4),bend=part*part*(.45+.55*part);
+ let opened=(1-q)*bend*(force*39+13*s.progress+1.7);
+ let spread=q*(22+18*u),x=180+side*(opened+spread);
+ let y=30+428*u+q*(short?27:0)-(1-q)*force*2.7*bend;
+ let ratio=after?clamp((s.seam[i]||0)/width(i),-1,1):s.failedSide;
+ if(after&&i<s.front+1&&s.done!=='broken')ratio=clamp(s.edge,-1,1);
+ let grainJitter=after&&i<notch&&i>s.front?(woodNoise(i,4)-.5)*Math.min(.8,w*.08):0;
+ let z=x+clamp(ratio*w+grainJitter,-w,w);
+ // A thin pre-cut kerf is present at the handle ends, not a wide artificial center gap.
+ if(i>=notch&&!s.failedSide)z-=side*.27*Math.pow((i-notch)/Math.max(1,N-notch),.4);
+ // Natural, subtle twist on release; use coordinates (not CSS transforms) for a real silhouette.
+ let angle=side*q*(short?.12:.065),dy=y-(short?30+428*(s.front+N)/(2*N):244);
+ let dx=Math.sin(angle)*dy;
+ return [x+side*w+dx,z+dx,y+q*(short?3:0)*(u-.5)]
+}
+function poly(a){return a.map(p=>p[0].toFixed(2)+' '+p[1].toFixed(2)).join('L')}
+function ribbon(a,b){return a.length?'M'+poly(a)+'L'+poly(b.slice().reverse())+'Z':''}
 function render(q=0){
- const scale=1-.23*(1-q),sy=(30+428*s.front/N-250*scale)*(1-q);
- svg.setAttribute('viewBox',[180*(1-scale),sy,360*scale,500*scale].join(' '));
+ q=clamp(q);
+ let zoom=(s.active?.23:0)*(1-q),scale=1-zoom,half=250*scale;
+ let target=30+428*s.front/N,cy=250+zoom*clamp((target-250)*.72,-155,155);
+ svg.setAttribute('viewBox',[180-150*scale,cy-half,300*scale,500*scale].join(' '));
  for(let k=0;k<2;k++){
- let side=k?1:-1,short=s.failedSide===side,first=short?s.front:0,outer=[],inner=[],stroke=Array(9).fill('');
- for(let i=first;i<=N;i++){
- let [x,z,y]=section(k,i,q);
- outer.push(x.toFixed(2)+' '+y.toFixed(2));inner.push(z.toFixed(2)+' '+y.toFixed(2));
- if((i-first)%4===0||i===N){
- for(let j=0;j<9;j++){
- let grainX=x-side*width(i)*(.08+j*.103)+1.3*Math.sin((1-i/notch)*12+s.phase+.12*j)-s.flex*13*Math.sin(i*.05);
- stroke[j]+=(i===first?'M':'L')+grainX.toFixed(1)+' '+y.toFixed(1)
- }}
+  let side=k?1:-1,short=s.failedSide===side,first=short?s.front:0,outer=[],inner=[],bevel=[],faceA=[],faceB=[],strokes=Array(GRAINS).fill('');
+  for(let i=first;i<=N;i++){
+   let [x,z,y]=section(k,i,q),gap=Math.abs(x-z);
+   outer.push([x,y]);inner.push([z,y]);
+   bevel.push([x+(z-x)*Math.min(.12,1.2/Math.max(.1,gap)),y]);
+   if(i>=s.front&&s.active){
+    let thickness=Math.min(gap*.37,1.4+Math.abs(s.edge)*.8+q*.5);
+    faceA.push([z,y]);faceB.push([z+side*thickness,y])
+   }
+   if((i-first)%3===0||i===N){
+    for(let j=0;j<GRAINS;j++){
+     let offset=(j+.6+.65*(woodNoise(j,k)-.5))/GRAINS;
+     let wave=.35*Math.sin(i*.073+j*.8+s.phase)+.21*Math.sin(i*.19+j*2.1);
+     let gx=x-side*woodWidth(i)*offset+wave;
+     let cut=(j%4!==0&&((Math.floor(i/9)+j*7)%13===0));
+     strokes[j]+=(i===first||cut?'M':'L')+gx.toFixed(2)+' '+y.toFixed(2)
+    }
+   }
+  }
+  let d=ribbon(outer,inner);
+  $(k?'right':'left').setAttribute('d',d);$(k?'rclip':'lclip').setAttribute('d',d);
+  $('bev'+k).setAttribute('d',ribbon(outer,bevel));$('face'+k).setAttribute('d',ribbon(faceA,faceB));
+  strokes.forEach((v,j)=>grains[k*GRAINS+j].p.setAttribute('d',v));
+  let a=outer[0],b=inner[0],cap=Math.abs(a[0]-b[0]);
+  // The intact base has compressed end grain; a snapped tip is sharply splintered, not a flat cap.
+  let end=$('end'+k);
+  end.setAttribute('d',short?'':'M'+poly([a,b,[b[0],b[1]+Math.min(1.35,cap*.18)],[(a[0]+b[0])/2,a[1]+1.8],[a[0],a[1]+1.25]])+'Z');
  }
- let path='M'+outer.join('L')+'L'+inner.reverse().join('L')+'Z';
- $(k?'right':'left').setAttribute('d',path);$(k?'rclip':'lclip').setAttribute('d',path);
- stroke.forEach((v,j)=>grains[k*9+j].p.setAttribute('d',v))
- }
- let y=30+428*s.front/N,x=180+s.seam[s.front];
- $('stressMark').setAttribute('d','M'+x+' '+y+'l'+(-s.edge*3)+' -7');
- $('stressMark').setAttribute('opacity',s.active?Math.max(0,1-q):0);
- fibers.forEach((p,j)=>{let i=s.front+1+j,a=section(0,i,q),b=section(1,i,q);
- p.setAttribute('d','M'+a[1]+' '+a[2]+'L'+b[1]+' '+(b[2]+1));p.setAttribute('opacity',s.active?Math.max(0,1-q*3)*.65:0)})
+ let tip=section(0,s.front,q),tipR=section(1,s.front,q),tx=(tip[1]+tipR[1])/2,ty=(tip[2]+tipR[2])/2;
+ let grain=Number.isFinite(s.grainBias)?s.grainBias:0,bias=clamp(s.edge*.8+grain*.8,-1,1);
+ let ahead=-bias*2.5;
+ $('stressMark').setAttribute('d','M'+tx.toFixed(2)+' '+ty.toFixed(2)+'q'+ahead.toFixed(2)+' -2 '+(ahead*1.3).toFixed(2)+' -4.6');
+ $('stressMark').setAttribute('opacity',s.active?Math.max(0,1-q)*(.55+.42*Math.abs(s.edge)):0);
+ fibers.forEach((p,j)=>{
+  let i=Math.min(N,s.front+1+j),a=section(0,i,q),b=section(1,i,q),gap=Math.max(0,b[1]-a[1]),length=Math.min(gap,1.6+woodNoise(i,j+5)*4.6),flip=j%2===0;
+  let x=flip?a[1]:b[1],y=flip?a[2]:b[2],sign=flip?1:-1,dx=length*sign,dy=(woodNoise(i,7)-.5)*4;
+  // Some fibers bridge the crack tip; longer detached fibers stay attached to one jagged edge.
+  let bridge=gap<5.5&&j<7;
+  p.setAttribute('d','M'+x.toFixed(2)+' '+y.toFixed(2)+'q'+(dx*.42).toFixed(2)+' '+(dy-1).toFixed(2)+' '+(bridge?gap*sign:dx).toFixed(2)+' '+dy.toFixed(2));
+  p.setAttribute('opacity',s.active&&gap>.45?clamp(.89-.023*j)*(bridge?1-q:.8+q*.12):0)
+ })
 }
 function reset(next=false){g.classList.remove('finished');releaseAll();if(next)level++;s=model(level);phase='ready';started=false;mouse=false;keys.clear();hands.clear();keyL=keyR=0;$('level').textContent='第 '+level+' 关';$('result').textContent='';$('hint').textContent=(navigator.maxTouchPoints||'ontouchstart' in window)?'左右各按一指，轻轻向外拉':'按住鼠标，左右微调力度';$('retry').hidden=true;$('arrows').style.opacity=1;flakes.forEach(f=>f.n.setAttribute('opacity',0));render()}
 $('retry').onclick=()=>{initAudio();reset(phase==='clear')};
@@ -113,12 +193,13 @@ function loop(t){let dt=last?Math.min(.05,(t-last)/1000):.016;last=t;
  if(s.active||L||R||s.l+s.rgt>.0001)render();if(res)finish(res,t);
  }else if(phase.startsWith('ending')){
  let u=clamp((t-endTime)/440),q=1-Math.exp(-6*u)*Math.cos(u*9);render(u===1?1:q);
- flakes.forEach(f=>{f.n.setAttribute('transform','translate('+(180+s.seam[s.front]+f.vx*u)+' '+(30+428*s.front/N+f.vy*u+65*u*u)+') rotate('+(u*250)+')');f.n.setAttribute('opacity',1-u)});
+ flakes.forEach(f=>{let tip=section(s.failedSide>0?1:0,s.front,0);f.n.setAttribute('transform','translate('+(tip[1]+f.vx*u)+' '+(tip[2]+f.vy*u+105*u*u)+') rotate('+(u*f.rot)+')');f.n.setAttribute('opacity',Math.pow(1-u,.8)*.9)});
  if(u>=1){phase=phase==='ending-clear'?'clear':'broken';$('result').textContent=phase==='clear'?'掰开了！':'咔嚓！';$('hint').textContent=phase==='clear'?'':(s.failedSide<0?'左侧断裂，左边少用力':'右侧断裂，右边少用力');$('retry').textContent=phase==='clear'?'下一关':'再试一次';$('retry').hidden=phase==='clear';g.classList.add('finished')}
  }
  if(phase==='clear'&&t-endTime>=1150)reset(true);
  requestAnimationFrame(loop)
 }
+
 let source='',lastTouch=-Infinity;
 function releaseAll(){
  hands.clear();mouse=false;source='';keys.clear();keyL=keyR=0;
