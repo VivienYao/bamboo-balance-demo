@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>一掰就好</title>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#153e35;color:#ffedcb;font-family:system-ui,sans-serif}#game{position:relative;width:100%;height:100%;min-height:300px;overflow:hidden;touch-action:none;background:radial-gradient(ellipse at 50% 40%,#3a6b59,#1b483e 70%,#10332c)}#game:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.3;background:repeating-linear-gradient(87deg,#ffffff0a 0px,transparent 1px,transparent 5px),repeating-linear-gradient(6deg,#00000015 0px,transparent 1px,transparent 3px)}header{position:absolute;z-index:2;top:6%;left:7%;right:7%;display:flex;align-items:center;justify-content:space-between;font-size:18px;font-weight:600;letter-spacing:2px}button{border:1px solid #ffffff26;border-radius:50%;background:#092f2760;color:inherit;padding:0;width:44px;height:44px;display:grid;place-items:center;cursor:pointer}#stage{position:absolute;left:0;top:12%;width:100%;height:76%;pointer-events:none;overflow:visible;filter:drop-shadow(4px 7px 4px #001b14a0)}footer{position:absolute;width:100%;bottom:6%;text-align:center;pointer-events:none;padding:0 16px}#result{font-size:23px;font-weight:600;margin-bottom:5px}#hint{font-size:15px;letter-spacing:.6px;color:#f7e6c9}#arrows{position:absolute;top:65%;left:50%;transform:translateX(-50%);display:flex;gap:min(31vw,180px);pointer-events:none;color:#f6e3bb;font-size:35px;transition:opacity .15s}#retry{width:auto;padding:0 24px;border-radius:25px;font-size:16px;margin:12px auto 0;height:44px;pointer-events:auto;background:#f3d7a0;color:#163e32;border:0}#retry[hidden]{display:none}@media(max-height:440px){header{top:3%;font-size:16px}#stage{height:70%;top:13%}footer{bottom:3%}#result{font-size:18px}#hint{font-size:13px}#retry{height:34px;margin-top:6px;font-size:14px}}
+html,body,#game{touch-action:none;overscroll-behavior:none}
+#game{min-height:0}
+#game .finger{pointer-events:none;position:absolute;width:55px;height:55px;border-radius:50%;border:2px solid #ffedbe;box-shadow:0 0 0 7px #ffedbe25;transform:translate(-50%,-50%);background:#ffedbe16}
+#game .finger:before{content:attr(data-mark);position:absolute;left:0;right:0;top:-37px;text-align:center;font-size:22px;color:#ffedbe}
+#game.finished #stage{height:63%;top:10%}
+#gate{position:absolute;inset:0;z-index:5;display:grid;place-items:center;text-align:center;padding:12%;line-height:1.7;background:#10332cf5}
+#gate[hidden]{display:none}
+#stage{overflow:hidden}
+header{top:max(3%,env(safe-area-inset-top))}
+footer{bottom:max(4%,env(safe-area-inset-bottom))}
+</style></head>
+<body><main id="game" aria-label="双指分别拉动左右筷子，保持两侧张力平衡">
+<header><span id="level">第 1 关</span><button id="sound" aria-label="关闭音效"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9H7L12 5V19L7 15H3Z"/><path id="wave" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg></button></header>
+<svg id="stage" viewBox="0 0 360 500" preserveAspectRatio="xMidYMid meet">
+<defs><linearGradient id="wood"><stop stop-color="#af7844"/><stop offset=".1" stop-color="#f2c990"/><stop offset=".24" stop-color="#ffe2ae"/><stop offset=".68" stop-color="#eac086"/><stop offset=".94" stop-color="#bb824c"/><stop offset="1" stop-color="#9b6339"/></linearGradient><linearGradient id="wood2"><stop stop-color="#9b6339"/><stop offset=".1" stop-color="#e4b478"/><stop offset=".4" stop-color="#ffe1ac"/><stop offset=".85" stop-color="#f2c990"/><stop offset="1" stop-color="#af7844"/></linearGradient><clipPath id="lc"><path id="lclip" d="M154 30L180 30 178 458 167 458Z"/></clipPath><clipPath id="rc"><path id="rclip" d="M180 30L206 30 193 458 182 458Z"/></clipPath></defs>
+<path id="left" fill="url(#wood)" stroke="#af7c4d" stroke-width=".6" d="M154 30L180 30 178 458 167 458Z"/>
+<path id="right" fill="url(#wood2)" stroke="#af7c4d" stroke-width=".6" d="M180 30L206 30 193 458 182 458Z"/>
+<g id="grain"></g><path id="stressMark" fill="none" stroke="#80522e" stroke-width="2.2" opacity="0"/><g id="fiber"></g><g id="dust"></g>
+</svg>
+<div id="arrows"><span>‹</span><span>›</span></div>
+<footer><div id="result"></div><span id="hint">双指向外拉，保持两边平衡</span><button id="retry" hidden>再试一次</button></footer>
+<div class="finger" hidden id="lf" data-mark="‹"></div><div class="finger" hidden id="rf" data-mark="›"></div>
+<div id="gate"><div>游戏尚未启动<br>若此提示一直显示，当前预览无法运行游戏。请在浏览器中打开可运行的游戏网页。</div></div></main>
+<script>
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const N=128,notch=100,width=i=>36-17*i/N;
+function model(level){return {level,l:0,rgt:0,active:false,done:null,failedSide:0,progress:0,front:notch,edge:0,seam:Array(N+1).fill(0),phase:Math.random()*6.28,flex:[0,.05,-.10,.13,-.16][Math.min(level-1,4)],gain:1+Math.min(level-1,10)*.145}}
+function advance(s,L,R,dt){
+ if(s.done)return s.done;
+ let a=1-Math.exp(-dt*19);s.l+=(L-s.l)*a;s.rgt+=(R-s.rgt)*a;
+ let left=s.l*(1+s.flex),right=s.rgt*(1-s.flex),load=(left+right)/2;
+ if(load<.085)return null;
+ s.active=true;
+ let balance=(right-left)/(2*load),speed=Math.min(1.25,(load-.085)*1.1);
+ let travel=dt*speed;
+ while(travel>0){
+ let step=Math.min(.004,travel);travel-=step;
+ let bend=.10*Math.sin(s.progress*12+s.phase)+.035*Math.cos(s.progress*31+s.phase);
+ s.edge+=step*(5.6*s.gain*balance+.7*s.edge+bend*s.gain);
+ s.progress=Math.min(1,s.progress+step);
+ let i=notch-Math.floor(s.progress*notch);
+ while(s.front>i){s.front--;s.seam[s.front]=clamp(s.edge,-1,1)*width(s.front)}
+ if(Math.abs(s.edge)>=1){s.failedSide=Math.sign(s.edge);s.seam[s.front]=s.failedSide*width(s.front);return s.done='broken'}
+ if(s.progress>=1)return s.done='clear'
+ }
+ return null
+}
+const $=id=>document.getElementById(id),g=$('game'),svg=$('stage'),ns='http://www.w3.org/2000/svg',hands=new Map();
+let level=1,s=model(level),phase='ready',mouse=false,sound=true,ac,last=0,endTime=0,started=false,keys=new Set(),keyL=0,keyR=0;
+let fibers=[],grains=[],flakes=[];
+function elem(name,p,attrs){let n=document.createElementNS(ns,name);Object.keys(attrs).forEach(k=>n.setAttribute(k,attrs[k]));p.appendChild(n);return n}
+for(let k=0;k<2;k++)for(let i=0;i<9;i++)grains.push({k,i,p:elem('path',$('grain'),{fill:'none',stroke:i%3?'#9b6339':'#fff2ca','stroke-width':i%3?.55:.75,opacity:i%3?.28:.55,'clip-path':k===0?'url(#lc)':'url(#rc)'})});
+for(let i=0;i<11;i++)fibers.push(elem('path',$('fiber'),{fill:'none',stroke:'#e1ac75','stroke-width':.7,opacity:0}));
+for(let i=0;i<19;i++)flakes.push({n:elem('rect',$('dust'),{width:1.3,height:3+i%5,fill:i%2?'#edc58b':'#fff1cb',opacity:0}),vx:(Math.random()-.5)*190,vy:(Math.random()-.65)*105,y:65+Math.random()*90});
+function initAudio(){if(!sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
+function crack(vol,hz,len,delay=0){if(!sound||!ac)return;try{let b=ac.createBuffer(1,Math.floor(ac.sampleRate*len),ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length)**2.7;let src=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain();f.type='bandpass';f.frequency.value=hz;v.gain.value=vol;src.buffer=b;src.connect(f);f.connect(v);v.connect(ac.destination);src.start(ac.currentTime+delay)}catch(e){}}
+$('sound').onclick=()=>{sound=!sound;$('wave').setAttribute('d',sound?'M16 8Q20 12 16 16M19 5Q26 12 19 19':'M16 9L22 15M16 15L22 9');$('sound').setAttribute('aria-label',sound?'关闭音效':'开启音效');initAudio();crack(.1,900,.06)};
+function section(k,i,q){
+ let side=k?1:-1,w=width(i),short=s.failedSide===side;
+ let u=i/N,after=i>=s.front,portion=after?(i-s.front)/(N-s.front):0;
+ let force=Math.min(1.18,k?s.rgt:s.l),open=(1-q)*portion*(.4+.6*portion)*(force*60+18*s.progress+2);
+ let drift=q*(35+29*u),drop=short?q*11:0;
+ let x=180+side*(open+drift),y=30+428*u+drop-4*force*portion*portion*(1-q);
+ let edge=after?s.seam[i]:s.failedSide*w;
+ return [x+side*w,x+edge,y]
+}
+function render(q=0){
+ const scale=1-.23*(1-q),sy=(30+428*s.front/N-250*scale)*(1-q);
+ svg.setAttribute('viewBox',[180*(1-scale),sy,360*scale,500*scale].join(' '));
+ for(let k=0;k<2;k++){
+ let side=k?1:-1,short=s.failedSide===side,first=short?s.front:0,outer=[],inner=[],stroke=Array(9).fill('');
+ for(let i=first;i<=N;i++){
+ let [x,z,y]=section(k,i,q);
+ outer.push(x.toFixed(2)+' '+y.toFixed(2));inner.push(z.toFixed(2)+' '+y.toFixed(2));
+ if((i-first)%4===0||i===N){
+ for(let j=0;j<9;j++){
+ let grainX=x-side*width(i)*(.08+j*.103)+1.3*Math.sin((1-i/notch)*12+s.phase+.12*j)-s.flex*13*Math.sin(i*.05);
+ stroke[j]+=(i===first?'M':'L')+grainX.toFixed(1)+' '+y.toFixed(1)
+ }}
+ }
+ let path='M'+outer.join('L')+'L'+inner.reverse().join('L')+'Z';
+ $(k?'right':'left').setAttribute('d',path);$(k?'rclip':'lclip').setAttribute('d',path);
+ stroke.forEach((v,j)=>grains[k*9+j].p.setAttribute('d',v))
+ }
+ let y=30+428*s.front/N,x=180+s.seam[s.front];
+ $('stressMark').setAttribute('d','M'+x+' '+y+'l'+(-s.edge*3)+' -7');
+ $('stressMark').setAttribute('opacity',s.active?Math.max(0,1-q):0);
+ fibers.forEach((p,j)=>{let i=s.front+1+j,a=section(0,i,q),b=section(1,i,q);
+ p.setAttribute('d','M'+a[1]+' '+a[2]+'L'+b[1]+' '+(b[2]+1));p.setAttribute('opacity',s.active?Math.max(0,1-q*3)*.65:0)})
+}
+function reset(next=false){g.classList.remove('finished');releaseAll();if(next)level++;s=model(level);phase='ready';started=false;mouse=false;keys.clear();hands.clear();keyL=keyR=0;$('level').textContent='第 '+level+' 关';$('result').textContent='';$('hint').textContent=(navigator.maxTouchPoints||'ontouchstart' in window)?'左右各按一指，轻轻向外拉':'按住鼠标，左右微调力度';$('retry').hidden=true;$('arrows').style.opacity=1;flakes.forEach(f=>f.n.setAttribute('opacity',0));render()}
+$('retry').onclick=()=>{initAudio();reset(phase==='clear')};
+function finish(result,t){phase=result==='clear'?'ending-clear':'ending-broken';endTime=t;const l=s.l,r=s.rgt;releaseAll();s.l=l;s.rgt=r;keys.clear();mouse=false;crack(.75,result==='clear'?1350:580,.13);crack(.55,2700,.065,.035);try{navigator.vibrate?.(result==='clear'?[12,22,13]:[42])}catch(e){}}
+function inputs(dt){
+ let L=0,R=0;
+ if(mouse){for(let h of hands.values()){let f=clamp(.51+(h.y-h.startY)/Math.max(80,g.clientHeight*.45),.2,.95),b=clamp((h.x-h.startX)/Math.max(30,g.clientWidth*.15),-1,1);L=clamp(f-b*.52);R=clamp(f+b*.52)}}
+ else for(let h of hands.values()){let f=clamp(.072+(h.x-h.startX)*h.side/Math.max(48,Math.min(100,g.clientWidth*.18)),0,1.48);if(h.side<0)L=f;else R=f}
+ if(keys.size){keyL=clamp(keyL+(keys.has('ArrowLeft')?1:-1)*dt*.85);keyR=clamp(keyR+(keys.has('ArrowRight')?1:-1)*dt*.85);L=keyL;R=keyR}
+ else{keyL=keyR=0}
+ return [L,R]
+}
+function loop(t){let dt=last?Math.min(.05,(t-last)/1000):.016;last=t;
+ if(phase==='ready'){
+ let [L,R]=inputs(dt),old=Math.floor(s.progress*5),warn=Math.abs(s.edge);
+ let res=advance(s,L,R,dt);if(s.active&&!started){started=true;$('arrows').style.opacity=0;$('hint').textContent=''}
+ if(Math.floor(s.progress*5)>old)crack(.20,1200+Math.random()*500,.08);
+ if(Math.floor(Math.abs(s.edge)*3)>Math.floor(warn*3))crack(.23,650,.08);
+ if(s.active||L||R||s.l+s.rgt>.0001)render();if(res)finish(res,t);
+ }else if(phase.startsWith('ending')){
+ let u=clamp((t-endTime)/440),q=1-Math.exp(-6*u)*Math.cos(u*9);render(u===1?1:q);
+ flakes.forEach(f=>{f.n.setAttribute('transform','translate('+(180+s.seam[s.front]+f.vx*u)+' '+(30+428*s.front/N+f.vy*u+65*u*u)+') rotate('+(u*250)+')');f.n.setAttribute('opacity',1-u)});
+ if(u>=1){phase=phase==='ending-clear'?'clear':'broken';$('result').textContent=phase==='clear'?'掰开了！':'咔嚓！';$('hint').textContent=phase==='clear'?'':(s.failedSide<0?'左侧断裂，左边少用力':'右侧断裂，右边少用力');$('retry').textContent=phase==='clear'?'下一关':'再试一次';$('retry').hidden=phase==='clear';g.classList.add('finished')}
+ }
+ if(phase==='clear'&&t-endTime>=1150)reset(true);
+ requestAnimationFrame(loop)
+}
+let source='',lastTouch=-Infinity;
+function releaseAll(){
+ hands.clear();mouse=false;source='';keys.clear();keyL=keyR=0;
+ $('lf').hidden=$('rf').hidden=true;
+ s.l=s.rgt=0;
+ if(phase==='ready')render()
+}
+function showHand(h){
+ if(mouse)return;
+ let dot=$(h.side<0?'lf':'rf'),box=g.getBoundingClientRect();
+ dot.style.left=(h.x-box.left)+'px';dot.style.top=(h.y-box.top)+'px';dot.hidden=false
+}
+function press(id,x,y,kind,isMouse){
+ if(phase!=='ready'||(source&&source!==kind)||hands.has(id))return;
+ if(isMouse&&performance.now()-lastTouch<800)return;
+ if(hands.size&&mouse!==isMouse)return;
+ let side=x<g.getBoundingClientRect().left+g.clientWidth/2?-1:1;
+ if([...hands.values()].some(h=>h.side===side)){
+ $('hint').textContent=side<0?'另一指按右半边':'另一指按左半边';return
+ }
+ source=kind;mouse=isMouse;
+ const h={x,y,startX:x,startY:y,side};hands.set(id,h);showHand(h);
+ $('arrows').style.opacity=0;
+ $('hint').textContent=mouse?'左右移动，修正裂口':hands.size===2?'两指慢慢向外拉':side<0?'右手按住右半边':'左手按住左半边';
+ initAudio()
+}
+function move(id,x,y){
+ let h=hands.get(id);if(!h)return;
+ h.x=x;h.y=y;showHand(h);
+ if(started&&Math.abs(x-h.startX)>2)$('hint').textContent=''
+}
+function lift(id){
+ let h=hands.get(id);if(!h)return;
+ $(h.side<0?'lf':'rf').hidden=true;hands.delete(id);
+ if(!hands.size){
+ releaseAll();
+ $('hint').textContent=s.active?'松手暂停，按住继续':'向外拉动，保持平衡';
+ $('arrows').style.opacity=s.active?0:1
+ }
+}
+const isButton=e=>e.target.closest('button');
+g.addEventListener('pointerdown',e=>{
+ if(isButton(e)||e.button>0)return;
+ if(e.pointerType==='touch')lastTouch=performance.now();
+ press('p'+e.pointerId,e.clientX,e.clientY,'pointer',e.pointerType==='mouse');
+ if(hands.has('p'+e.pointerId)){if(e.cancelable)e.preventDefault();try{g.setPointerCapture(e.pointerId)}catch{}}
+});
+window.addEventListener('pointermove',e=>move('p'+e.pointerId,e.clientX,e.clientY));
+for(const type of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(type,e=>lift('p'+e.pointerId));
+for(const type of ['touchstart','touchmove','touchend','touchcancel']){
+ g.addEventListener(type,e=>{
+ if(isButton(e))return;
+ if(e.cancelable)e.preventDefault();
+ lastTouch=performance.now();
+ if(source==='pointer')return;
+ for(let i=0;i<e.changedTouches.length;i++){
+ let t=e.changedTouches[i],id='t'+t.identifier;
+ if(type==='touchstart')press(id,t.clientX,t.clientY,'touch',false);
+ else if(type==='touchmove')move(id,t.clientX,t.clientY);
+ else lift(id)
+ }
+ },{passive:false})
+}
+if(!window.PointerEvent){
+ g.addEventListener('mousedown',e=>{if(!isButton(e)&&e.button===0)press('m',e.clientX,e.clientY,'legacy',true)});
+ window.addEventListener('mousemove',e=>move('m',e.clientX,e.clientY));
+ window.addEventListener('mouseup',()=>lift('m'))
+}
+window.addEventListener('blur',releaseAll);
+window.addEventListener('pagehide',releaseAll);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseAll()});
+window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight'].includes(e.code)&&phase==='ready'&&!hands.size&&!e.repeat){e.preventDefault();initAudio();keys.add(e.code)}});
+window.addEventListener('keyup',e=>keys.delete(e.code));
+reset();requestAnimationFrame(t=>{loop(t);$('gate').hidden=true});
+</script></body></html>
